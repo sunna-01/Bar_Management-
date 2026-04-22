@@ -1,0 +1,1 @@
+<i class="fas fa-glass-cheers text-3xl text-purple-600"></i>
