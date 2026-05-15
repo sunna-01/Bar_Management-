@@ -33,7 +33,7 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @foreach($inventories as $inventory)
                     <tr>
-                        <td class="px-6 py-4 text-gray-500">{{ $inventory->created_at->format('d/m/Y H:i') }}</td>
+                        <td class="px-6 py-4 text-gray-500">{{ $inventory->inventory_date->format('d/m/Y H:i') }}</td>
                         <td class="px-6 py-4 text-gray-500">{{ $inventory->user->name }}</td>
                         <td class="px-6 py-4 text-gray-500">{{ $inventory->items->count() }}</td>
                         <td class="px-6 py-4">

@@ -19,7 +19,7 @@ class SaleController extends Controller
 
     public function create()
     {
-        $products = Product::with('packaging')->get();
+        $products = Product::with('packaging')->where('is_active', true)->get();
         return view('sales.create', compact('products'));
     }
 
@@ -81,6 +81,9 @@ class SaleController extends Controller
 
             DB::commit();
 
+            // Synchroniser les notifications après la vente
+            \Artisan::call('notifications:sync-stock');
+
             return redirect()->route('sales.show', $sale)->with('success', 'Vente enregistrée avec succès !');
 
         } catch (\Exception $e) {
@@ -94,8 +97,6 @@ class SaleController extends Controller
         $sale->load(['items.product', 'user']);
         return view('sales.show', compact('sale'));
     }
-
-  
 
     public function generatePDF(Sale $sale)
     {

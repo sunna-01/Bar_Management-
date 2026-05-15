@@ -30,13 +30,16 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
         
-        // Alertes de stock
+        // Alertes de stock (stock bas mais > 0)
         $stockAlerts = Product::whereRaw('stock_quantity <= alert_threshold')
             ->where('stock_quantity', '>', 0)
             ->get();
         
+        // Produits en rupture (stock = 0)
         $outOfStock = Product::where('stock_quantity', 0)->count();
-        $lowStockCount = $stockAlerts->count();
+        
+        // Total des alertes (stock bas + rupture)
+        $lowStockCount = $stockAlerts->count() + $outOfStock;
         
         // Chiffre d'affaires du mois
         $monthlyRevenue = Sale::whereMonth('sale_date', now()->month)

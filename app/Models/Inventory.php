@@ -15,7 +15,7 @@ class Inventory extends Model
     ];
 
     protected $casts = [
-        'inventory_date' => 'date',
+        'inventory_date' => 'datetime',  // ← CHANGÉ : date → datetime
     ];
 
     // Relations

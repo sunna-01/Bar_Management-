@@ -75,30 +75,10 @@ class Product extends Model
     public function checkAlert()
     {
         if ($this->stock_quantity <= $this->alert_threshold) {
-            $users = User::whereIn('role', ['admin', 'gerant'])->get();
-            
-            foreach ($users as $user) {
-                // Vérifier si une notification non lue existe déjà pour ce produit
-                $exists = Notification::where('user_id', $user->id)
-                    ->where('type', 'stock_alert')
-                    ->where('title', 'Stock bas : ' . $this->name)
-                    ->where('is_read', false)
-                    ->exists();
-                
-                if (!$exists) {
-                    Notification::create([
-                        'user_id' => $user->id,
-                        'type' => 'stock_alert',
-                        'title' => 'Stock bas : ' . $this->name,
-                        'message' => 'Stock restant : ' . $this->stock_quantity . ' bouteilles (Seuil: ' . $this->alert_threshold . ')',
-                        'link' => route('products.index'),
-                        'is_read' => false,
-                    ]);
-                }
-            }
+            // Déclencher la synchronisation des notifications
+            \Artisan::call('notifications:sync-stock');
         }
     }
-
     public function getStockInPacksAttribute()
     {
         $packaging = $this->packaging;

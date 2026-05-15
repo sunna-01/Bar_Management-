@@ -17,7 +17,7 @@
             <p class="text-gray-600">Bienvenue, <strong>{{ Auth::user()->name }}</strong> !</p>
         </div>
 
-        <!-- Cartes de statistiques (existantes) -->
+        <!-- Cartes de statistiques -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Stock total -->
             <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
@@ -78,7 +78,6 @@
 
         <!-- Graphiques -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Graphique ventes 7 jours -->
             <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">
                     <i class="fas fa-chart-line text-blue-500 mr-2"></i>
@@ -87,7 +86,6 @@
                 <canvas id="salesChart" height="200"></canvas>
             </div>
 
-            <!-- Graphique top produits -->
             <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">
                     <i class="fas fa-chart-pie text-green-500 mr-2"></i>
@@ -97,9 +95,9 @@
             </div>
         </div>
 
-        <!-- Deuxième ligne : produits les plus vendus et alertes -->
+        <!-- Deuxième ligne -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Produits les plus vendus (tableau) -->
+            <!-- Produits les plus vendus -->
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h3 class="text-lg font-semibold text-gray-800">
@@ -140,24 +138,29 @@
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h3 class="text-lg font-semibold text-gray-800">
                         <i class="fas fa-exclamation-triangle text-orange-500 mr-2"></i>
-                        Produits en stock bas
+                        Produits en stock bas / Rupture
                     </h3>
                 </div>
                 <div class="p-6">
-                    @if($stockAlerts->count() > 0)
-                        <div class="space-y-3">
-                            @foreach($stockAlerts as $alert)
-                                <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                                    <div>
-                                        <p class="font-medium text-gray-800">{{ $alert->name }}</p>
-                                        <p class="text-sm text-gray-500">Seuil: {{ $alert->alert_threshold }} | Stock: {{ $alert->stock_quantity }}</p>
-                                    </div>
-                                    <a href="{{ route('stock-ins.create') }}?product_id={{ $alert->id }}" class="px-2 py-1 bg-orange-200 text-orange-800 rounded-full text-xs hover:bg-orange-300 transition">
-                                        <i class="fas fa-hourglass-half mr-1"></i>Commander
-                                    </a>
+                    @if($stockAlerts->count() > 0 || $outOfStock > 0)
+                        @if($outOfStock > 0)
+                            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-3 mb-4 rounded">
+                                <i class="fas fa-times-circle mr-2"></i>
+                                <strong>{{ $outOfStock }} produit(s) en rupture de stock !</strong>
+                            </div>
+                        @endif
+                        
+                        @foreach($stockAlerts as $alert)
+                            <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg mb-2">
+                                <div>
+                                    <p class="font-medium text-gray-800">{{ $alert->name }}</p>
+                                    <p class="text-sm text-gray-500">Seuil: {{ $alert->alert_threshold }} | Stock: {{ $alert->stock_quantity }}</p>
                                 </div>
-                            @endforeach
-                        </div>
+                                <a href="{{ route('stock-ins.create') }}?product_id={{ $alert->id }}" class="px-2 py-1 bg-orange-200 text-orange-800 rounded-full text-xs hover:bg-orange-300 transition">
+                                    <i class="fas fa-hourglass-half mr-1"></i>Commander
+                                </a>
+                            </div>
+                        @endforeach
                     @else
                         <p class="text-green-600 text-center py-4">
                             <i class="fas fa-check-circle mr-2"></i>
@@ -168,24 +171,20 @@
             </div>
         </div>
 
-        <!-- Troisième ligne : indicateurs supplémentaires -->
+        <!-- Troisième ligne -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-            
-            <!-- Nombre de produits -->
             <div class="bg-white rounded-lg shadow p-4 text-center">
                 <i class="fas fa-cubes text-3xl text-blue-500 mb-2"></i>
                 <p class="text-2xl font-bold">{{ $totalProducts }}</p>
                 <p class="text-gray-500">Produits référencés</p>
             </div>
 
-            <!-- CA mensuel -->
             <div class="bg-white rounded-lg shadow p-4 text-center">
                 <i class="fas fa-chart-bar text-3xl text-green-500 mb-2"></i>
                 <p class="text-2xl font-bold">{{ number_format($monthlyRevenue, 0, ',', ' ') }} <span class="text-sm font-normal">FCFA</span></p>
                 <p class="text-gray-500">Chiffre d'affaires du mois</p>
             </div>
 
-            <!-- Actions rapides -->
             <div class="bg-white rounded-lg shadow p-4">
                 <p class="font-semibold text-gray-700 mb-3">
                     <i class="fas fa-bolt text-yellow-500 mr-2"></i>
@@ -208,7 +207,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Graphique des ventes des 7 derniers jours
+        // Graphique des ventes
         const salesCtx = document.getElementById('salesChart').getContext('2d');
         new Chart(salesCtx, {
             type: 'line',
@@ -231,9 +230,7 @@
                 responsive: true,
                 maintainAspectRatio: true,
                 plugins: {
-                    legend: {
-                        position: 'top',
-                    },
+                    legend: { position: 'top' },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
@@ -255,7 +252,7 @@
             }
         });
 
-        // Graphique des top produits
+        // Graphique top produits
         const topProductsCtx = document.getElementById('topProductsChart').getContext('2d');
         new Chart(topProductsCtx, {
             type: 'bar',
@@ -274,9 +271,7 @@
                 responsive: true,
                 maintainAspectRatio: true,
                 plugins: {
-                    legend: {
-                        position: 'top',
-                    },
+                    legend: { position: 'top' },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
@@ -288,9 +283,7 @@
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        }
+                        ticks: { stepSize: 1 }
                     }
                 }
             }

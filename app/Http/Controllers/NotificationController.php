@@ -70,4 +70,10 @@ class NotificationController extends Controller
         
         return redirect()->back()->with('success', 'Toutes les notifications ont été supprimées avec succès !');
     }
+
+        public function sync()
+    {
+        \Artisan::call('notifications:sync-stock');
+        return redirect()->route('notifications.index')->with('success', 'Notifications synchronisées avec les stocks !');
+    }
 }

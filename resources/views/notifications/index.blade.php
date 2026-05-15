@@ -23,6 +23,10 @@
                     </button>
                 </form>
                 @endif  
+
+                <a href="{{ route('notifications.sync') }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-sync-alt mr-2"></i>Synchroniser les stocks
+                </a>
             </div>
         </div>
     </x-slot>

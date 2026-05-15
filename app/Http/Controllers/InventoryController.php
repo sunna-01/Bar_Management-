@@ -36,7 +36,7 @@ class InventoryController extends Controller
         try {
             // Créer l'inventaire
             $inventory = Inventory::create([
-                'inventory_date' => now(), 
+                'inventory_date' => date('Y-m-d H:i:s'), 
                 'user_id' => auth()->id(),
                 'notes' => $request->notes,
             ]);
